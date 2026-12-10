@@ -4,5 +4,5 @@ description: Multi-ancestry polygenic score SNP weights from GWAS summary statis
 image: pennbiobank/prs-csx
 platforms_tested: [local-docker]
 io_standard: v0
-doi: null
-zenodo_concept_id: null
+doi: 10.5281/zenodo.25071927
+zenodo_concept_id: 25071927
