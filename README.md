@@ -140,6 +140,12 @@ Inputs are release assets of `pmbb-nf-toolkit-test-data`, read by URL: simulated
 
 ## Upgrading
 
+From the legacy `pmbb-nf-toolkit-prs-csx` (versions before v1.0.0, now archived as `pmbb-nf-toolkit-prs-csx-legacy`):
+
+- This repository replaced the legacy one under the same name at v1.0.0. Nextflow keeps the old history in its cache, so run `nextflow drop PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-prs-csx` once before `nextflow run ... -r v1.0.0`.
+- If you ran `nextflow pull` before dropping, the pull fails and leaves merge conflicts in Nextflow's copy; after that every command, `nextflow drop` included, stops with "Project config file is malformed". Delete the copy and run again: `rm -rf ~/.nextflow/assets/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-prs-csx` (or under `$NXF_HOME/assets/` if you set it).
+- Pin a release with `-r vX.Y.Z`. The legacy tags remain in `pmbb-nf-toolkit-prs-csx-legacy`.
+
 From the workbench `PRScsx/prscsx.nf`:
 
 - Run `nextflow run <repo>`; there is no `prscsx.config` in the launch directory. Put the old params in a params file (`-params-file params.yaml`) or a config passed with `-c`. Results go to `--outdir` (default `results`), not the launch directory, and are copies, not symlinks.
