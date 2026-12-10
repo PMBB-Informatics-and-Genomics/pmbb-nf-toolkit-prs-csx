@@ -1,0 +1,8 @@
+display_name: PRS-CSx
+category: prs   # phenotyping | association | meta-analysis | prs | annotation | heritability | post-gwas
+description: Multi-ancestry polygenic score SNP weights from GWAS summary statistics with PRS-CSx.
+image: pennbiobank/prs-csx
+platforms_tested: [local-docker]
+io_standard: v0
+doi: null
+zenodo_concept_id: null

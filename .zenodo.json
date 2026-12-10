@@ -1,0 +1,33 @@
+{
+  "title": "pmbb-nf-toolkit-prs-csx",
+  "description": "Nextflow pipeline that builds multi-ancestry polygenic score SNP weights with PRS-CSx: it matches GWAS summary statistics from several ancestries to the PRS-CSx HapMap3 SNP set, runs PRS-CSx per chromosome with ancestry-matched LD reference panels (optionally with an inverse-variance-weighted META score), and writes one weights file per ancestry. Part of the PMBB nf-toolkit.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Rodriguez, Zachary",
+      "affiliation": "University of Pennsylvania",
+      "orcid": "0000-0002-4591-803X"
+    },
+    {
+      "name": "Penn Medicine BioBank"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "nextflow",
+    "PRS-CSx",
+    "polygenic score",
+    "polygenic risk score",
+    "multi-ancestry",
+    "GWAS summary statistics",
+    "biobank",
+    "PMBB"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-prs-csx",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

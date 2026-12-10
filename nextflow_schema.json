@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-prs-csx/main/nextflow_schema.json",
+  "title": "pmbb-nf-toolkit-prs-csx parameters",
+  "description": "Multi-ancestry polygenic score SNP weights from GWAS summary statistics with PRS-CSx.",
+  "type": "object",
+  "$defs": {
+    "input_options": {
+      "title": "Inputs",
+      "type": "object",
+      "description": "The GWAS to combine and how to read them.",
+      "required": [
+        "input_descriptor_table_filename",
+        "prscsx_group_cohort_map"
+      ],
+      "properties": {
+        "input_descriptor_table_filename": {
+          "type": "string",
+          "format": "file-path",
+          "description": "Descriptor CSV, one row per GWAS: cohort, LD panel ancestry (AFR, AMR, EAS, EUR, SAS), phenotype, GWAS sample size and sumstats path or URL. Relative paths are resolved against the launch directory; the text ${launchDir} is replaced by it."
+        },
+        "input_descriptor_table_colnames": {
+          "type": "object",
+          "description": "Descriptor column names, keyed cohort_colname, ld_ref_ancestry_colname, phenotype_colname, sample_size_colname, sumstats_full_filepath_colname.",
+          "default": {
+            "cohort_colname": "COHORT",
+            "ld_ref_ancestry_colname": "LD_PANEL_ANCESTRY",
+            "phenotype_colname": "PHENOTYPE",
+            "sample_size_colname": "SAMPLE_SIZE",
+            "sumstats_full_filepath_colname": "SUMSTATS_FILEPATH"
+          }
+        },
+        "prscsx_group_cohort_map": {
+          "type": "object",
+          "description": "Score groups: each key is a score group name, its value the list of descriptor cohorts scored together. PRS-CSx runs once per score group and phenotype, so a group can hold one GWAS per ancestry and phenotype."
+        },
+        "sumstats_colnames": {
+          "type": "object",
+          "description": "Sumstats column names (the same in every file), keyed chr_colname, pos_colname, a1_colname (effect allele), a2_colname, quant_beta_or_colname, bin_beta_or_colname (used when present in a file) and pval_se_colname (p-value or standard error). BETA vs OR and P vs SE are detected from the values and must agree with the column name.",
+          "default": {
+            "chr_colname": "#CHROM",
+            "pos_colname": "BP",
+            "a1_colname": "A1",
+            "a2_colname": "A2",
+            "quant_beta_or_colname": "BETA",
+            "bin_beta_or_colname": "OR",
+            "pval_se_colname": "P"
+          }
+        },
+        "genome_build": {
+          "type": "string",
+          "enum": [
+            "b37",
+            "b38"
+          ],
+          "default": "b38",
+          "description": "Genome build of the sumstats positions (all files). Variants are matched to PRS-CSx SNP IDs by CHR:BP in this build."
+        },
+        "chromosome_list": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "default": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "description": "Chromosomes to run, one PRS-CSx job per score group, phenotype and chromosome. The LD reference must cover them."
+        }
+      }
+    },
+    "ld_reference": {
+      "title": "LD reference",
+      "type": "object",
+      "description": "The PRS-CSx LD panels (https://github.com/getian107/PRScsx). Give exactly one of ld_directory or ld_ref_files.",
+      "properties": {
+        "ld_directory": {
+          "type": "string",
+          "format": "directory-path",
+          "description": "Unpacked PRS-CSx reference directory: snpinfo_mult_<panel>_hm3 and one ldblk_<panel>_<pop> folder per ancestry."
+        },
+        "ld_ref_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Alternative to ld_directory: the downloaded reference files (paths or URLs): snpinfo_mult_<panel>_hm3 and ldblk_<panel>_<pop>.tar.gz archives (or folders). They are staged and unpacked into one reference directory."
+        },
+        "ld_panel_type": {
+          "type": "string",
+          "enum": [
+            "1kg",
+            "ukbb"
+          ],
+          "default": "1kg",
+          "description": "LD panel family: 1000 Genomes (1kg) or UK Biobank (ukbb). Picks the SNP map used to match sumstats positions."
+        }
+      }
+    },
+    "prscsx_options": {
+      "title": "PRS-CSx",
+      "type": "object",
+      "description": "PRS-CSx model and MCMC settings (PRS-CSx --a, --b, --phi, --n_iter, --n_burnin, --thin, --meta, --write_pst, --seed).",
+      "properties": {
+        "param_a": {
+          "type": "number",
+          "default": 1,
+          "description": "Parameter a in the gamma-gamma prior."
+        },
+        "param_b": {
+          "type": "number",
+          "default": 0.5,
+          "description": "Parameter b in the gamma-gamma prior."
+        },
+        "param_phi": {
+          "type": "string",
+          "default": "auto",
+          "pattern": "^(auto|[0-9.]+([eE][-+]?[0-9]+)?)$",
+          "description": "Global shrinkage parameter phi, e.g. 1e-02. 'auto' learns it from the data (fully Bayesian), which suits very large GWAS; for smaller GWAS a fixed value (1e-02 highly polygenic, 1e-04 less polygenic) or a small grid search often predicts better."
+        },
+        "mcmc_iterations": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2000,
+          "description": "Total number of MCMC iterations."
+        },
+        "mcmc_burnin": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 1000,
+          "description": "Number of burn-in iterations (less than mcmc_iterations)."
+        },
+        "mcmc_thinning_factor": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5,
+          "description": "Thinning factor of the Markov chain."
+        },
+        "meta_flag": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also write META weights: an inverse-variance-weighted meta-analysis of the ancestry-specific posterior effects."
+        },
+        "write_posterior_samples": {
+          "type": "boolean",
+          "default": false,
+          "description": "With meta_flag, write every posterior sample of the META effects after thinning (columns PGS.1..PGS.K) instead of their mean."
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 7,
+          "description": "Seed of the random number generator."
+        }
+      }
+    },
+    "output_options": {
+      "title": "Output",
+      "type": "object",
+      "description": "Where and how results are written.",
+      "properties": {
+        "outdir": {
+          "type": "string",
+          "format": "directory-path",
+          "default": "results",
+          "description": "Output directory."
+        },
+        "publish_dir_mode": {
+          "type": "string",
+          "enum": [
+            "copy",
+            "symlink",
+            "link",
+            "rellink",
+            "copyNoFollow",
+            "move"
+          ],
+          "default": "copy",
+          "description": "How results are published to outdir (Nextflow publishDir mode)."
+        },
+        "b38_output_genome_build": {
+          "type": "boolean",
+          "default": true,
+          "description": "Write GRCh38 CHR/POS in the concatenated weights (PRS-CSx writes the LD panel's positions: GRCh37 for the upstream panels). SNPs missing from the SNP map are dropped."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "#/$defs/input_options"
+    },
+    {
+      "$ref": "#/$defs/ld_reference"
+    },
+    {
+      "$ref": "#/$defs/prscsx_options"
+    },
+    {
+      "$ref": "#/$defs/output_options"
+    }
+  ]
+}

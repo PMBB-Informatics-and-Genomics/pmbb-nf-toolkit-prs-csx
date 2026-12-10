@@ -1,0 +1,12 @@
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11.10
+  - numpy=1.26.4
+  - scipy=1.11.4
+  - h5py=3.12.1
+  - pandas=2.2.3
+  - matplotlib-base=3.9.2
+  - seaborn-base=0.13.2
+  - procps-ng   # `ps`, for Nextflow task metrics

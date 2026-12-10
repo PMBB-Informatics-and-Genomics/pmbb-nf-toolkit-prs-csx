@@ -1,0 +1,13 @@
+COHORT,LD_PANEL_ANCESTRY,PHENOTYPE,SAMPLE_SIZE,SUMSTATS_FILEPATH
+SYN_AFR,AFR,bin_PHENO1,20000,https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-gwas-sumstats-hm3-v1/AFR.bin_PHENO1.sumstats.sim.txt.gz
+SYN_AFR,AFR,bin_PHENO2,20000,https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-gwas-sumstats-hm3-v1/AFR.bin_PHENO2.sumstats.sim.txt.gz
+SYN_AFR,AFR,quant_PHENO1,20000,https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-gwas-sumstats-hm3-v1/AFR.quant_PHENO1.sumstats.sim.txt.gz
+SYN_AFR,AFR,quant_PHENO2,20000,https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-gwas-sumstats-hm3-v1/AFR.quant_PHENO2.sumstats.sim.txt.gz
+SYN_EAS,EAS,bin_PHENO1,30000,https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-gwas-sumstats-hm3-v1/EAS.bin_PHENO1.sumstats.sim.txt.gz
+SYN_EAS,EAS,bin_PHENO2,30000,https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-gwas-sumstats-hm3-v1/EAS.bin_PHENO2.sumstats.sim.txt.gz
+SYN_EAS,EAS,quant_PHENO1,30000,https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-gwas-sumstats-hm3-v1/EAS.quant_PHENO1.sumstats.sim.txt.gz
+SYN_EAS,EAS,quant_PHENO2,30000,https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-gwas-sumstats-hm3-v1/EAS.quant_PHENO2.sumstats.sim.txt.gz
+SYN_EUR,EUR,bin_PHENO1,50000,https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-gwas-sumstats-hm3-v1/EUR.bin_PHENO1.sumstats.sim.txt.gz
+SYN_EUR,EUR,bin_PHENO2,50000,https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-gwas-sumstats-hm3-v1/EUR.bin_PHENO2.sumstats.sim.txt.gz
+SYN_EUR,EUR,quant_PHENO1,50000,https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-gwas-sumstats-hm3-v1/EUR.quant_PHENO1.sumstats.sim.txt.gz
+SYN_EUR,EUR,quant_PHENO2,50000,https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/syn-gwas-sumstats-hm3-v1/EUR.quant_PHENO2.sumstats.sim.txt.gz

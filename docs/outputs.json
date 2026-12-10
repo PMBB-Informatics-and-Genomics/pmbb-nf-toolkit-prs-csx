@@ -1,0 +1,12 @@
+[
+  {"path": "manifest.json", "format": "json", "columns": null, "when": "every successful run (I/O standard v0 run manifest)"},
+  {"path": "Summary/prscsx_params.json", "format": "json", "columns": null, "when": "every successful run"},
+  {"path": "<cohort>/<ancestry>.<pheno>.<score_group>.PRScsx_input.txt", "format": "tsv", "columns": ["SNP", "A1", "A2", "BETA|OR", "P|SE"], "when": "always (PRS-CSx sumstats input, one per descriptor row and score group)"},
+  {"path": "<cohort>/<ancestry>.<pheno>.<score_group>.bim_file.bim", "format": "other", "columns": null, "when": "always (PLINK .bim of the matched SNPs, no header)"},
+  {"path": "bim_files/<score_group>.<pheno>.bim_file.bim", "format": "other", "columns": null, "when": "always (target .bim passed to PRS-CSx, no header)"},
+  {"path": "PRScsx_output/chromosome_separated_outputs/<score_group>.<pheno>.PRScsx_<ancestry>_pst_eff_a<a>_b<b>_phi<phi>_chr<chr>.txt", "format": "other", "columns": null, "when": "always (raw PRS-CSx output, no header: CHR SNP BP A1 A2 effect)"},
+  {"path": "PRScsx_output/concatenated_outputs/<ancestry>.<pheno>.<score_group>.PRScsx_output.txt", "format": "tsv", "columns": ["CHR", "RSID", "POS", "A1", "A2", "PGS"], "when": "always; <ancestry> is META with meta_flag. META with write_posterior_samples has PGS.1..PGS.K instead of PGS"},
+  {"path": "Plots/combined_PGS_violinplot.png", "format": "png", "columns": null, "when": "always"},
+  {"path": "pipeline_report.html", "format": "html", "columns": null, "when": "always (Nextflow report)"},
+  {"path": "pipeline_timeline.html", "format": "html", "columns": null, "when": "always (Nextflow timeline)"}
+]

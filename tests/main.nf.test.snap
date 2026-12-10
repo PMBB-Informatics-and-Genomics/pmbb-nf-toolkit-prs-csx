@@ -1,0 +1,15 @@
+{
+    "core: EUR + AFR with META on chromosomes 1 and 19 (test profile)": {
+        "content": [
+            "EUR.quant_PHENO1.syn_hm3.PRScsx_input.txt:md5,54e8c845c94357f530740b91f7df1a58",
+            "AFR.bin_PHENO1.syn_hm3.PRScsx_input.txt:md5,84559f2eb0045db5d8026dbf8dbca8ba",
+            "syn_hm3.quant_PHENO1.bim_file.bim:md5,1553ce999c375176675b673a698a3d6a",
+            "syn_hm3.bin_PHENO1.bim_file.bim:md5,1553ce999c375176675b673a698a3d6a"
+        ],
+        "meta": {
+            "nf-test": "0.9.2",
+            "nextflow": "24.04.3"
+        },
+        "timestamp": "2026-12-09T16:04:47.420891233"
+    }
+}

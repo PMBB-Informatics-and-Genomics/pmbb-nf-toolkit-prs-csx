@@ -1,0 +1,126 @@
+// PRS-CSx pipeline tests. Inputs are release assets of pmbb-nf-toolkit-test-data, read by URL:
+// simulated sumstats (syn-gwas-sumstats-hm3-v1) and the CI LD stand-in built from 1000G 30x
+// (core-1kg-hg38-panel-prscsx-ld-v1). Tests tagged "core" run on every PR; the rest (extended)
+// run with the extended-tests label or by hand. Shared checks: tests/lib/PrscsxChecks.groovy.
+nextflow_pipeline {
+    name "prs-csx end to end"
+    script "../main.nf"
+
+    test("core: EUR + AFR with META on chromosomes 1 and 19 (test profile)") {
+        tag "core"
+        when { params { outdir = "$outputDir" } }
+        then {
+            assert workflow.success
+            def out = "$outputDir"
+            def cat = "${out}/PRScsx_output/concatenated_outputs"
+
+            // run manifest and params
+            def m = PrscsxChecks.manifest(out)
+            assert m.io_standard == 'v0'
+            assert m.pipeline == 'PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-prs-csx'
+            assert m.outputs*.path.contains('PRScsx_output/concatenated_outputs/META.quant_PHENO1.syn_hm3.PRScsx_output.txt')
+            assert file("${out}/Summary/prscsx_params.json").exists()
+
+            // PRS-CSx inputs: the effect column is detected per file (bin files have OR, quant files BETA)
+            assert PrscsxChecks.header("${out}/SYN_EUR/EUR.quant_PHENO1.syn_hm3.PRScsx_input.txt") == ['SNP', 'A1', 'A2', 'BETA', 'P']
+            assert PrscsxChecks.header("${out}/SYN_AFR/AFR.bin_PHENO1.syn_hm3.PRScsx_input.txt") == ['SNP', 'A1', 'A2', 'OR', 'P']
+            // matched SNPs: every input SNP is in the stand-in panel's SNP map overlap (22,232 rsIDs on chr1/2/10/19/22)
+            assert PrscsxChecks.rows("${out}/SYN_EUR/EUR.quant_PHENO1.syn_hm3.PRScsx_input.txt").size() > 15000
+
+            // weights: 2 phenotypes x (EUR, AFR, META), chromosomes 1 and 19 only
+            ['quant_PHENO1', 'bin_PHENO1'].each { ph ->
+                def eur = PrscsxChecks.checkWeights("${cat}/EUR.${ph}.syn_hm3.PRScsx_output.txt", [1, 19])
+                def afr = PrscsxChecks.checkWeights("${cat}/AFR.${ph}.syn_hm3.PRScsx_output.txt", [1, 19])
+                def meta = PrscsxChecks.checkWeights("${cat}/META.${ph}.syn_hm3.PRScsx_output.txt", [1, 19])
+                // META covers the union of the ancestries' SNPs
+                assert (meta*.get(1) as Set) == ((eur*.get(1) + afr*.get(1)) as Set)
+                assert eur.size() > 500 && afr.size() > 500
+            }
+            assert file("${out}/PRScsx_output/chromosome_separated_outputs").listFiles().size() == 12
+            assert file("${out}/Plots/combined_PGS_violinplot.png").size() > 0
+
+            // the matching step is deterministic: snapshot the PRS-CSx inputs and target .bim files
+            assert snapshot(
+                path("${out}/SYN_EUR/EUR.quant_PHENO1.syn_hm3.PRScsx_input.txt"),
+                path("${out}/SYN_AFR/AFR.bin_PHENO1.syn_hm3.PRScsx_input.txt"),
+                path("${out}/bim_files/syn_hm3.quant_PHENO1.bim_file.bim"),
+                path("${out}/bim_files/syn_hm3.bin_PHENO1.bim_file.bim")
+            ).match()
+        }
+    }
+
+    test("core: an ancestry twice in one score group fails before any task runs") {
+        tag "core"
+        when {
+            params {
+                outdir = "$outputDir"
+                input_descriptor_table_filename = "$projectDir/tests/data/descriptor_dup_ancestry.csv"
+                prscsx_group_cohort_map = [both: ['SYN_EUR', 'SYN_EUR2']]
+            }
+        }
+        then {
+            assert workflow.failed
+            assert workflow.trace.tasks().size() == 0
+            assert workflow.stdout.any { it.contains('appears more than once') } || workflow.stderr.any { it.contains('appears more than once') }
+        }
+    }
+
+    test("full: AFR + EAS + EUR, 4 phenotypes, 5 chromosomes, META posterior samples, panel positions") {
+        when {
+            params {
+                outdir = "$outputDir"
+                input_descriptor_table_filename = "$projectDir/tests/data/descriptor_full.csv"
+                prscsx_group_cohort_map = [syn_hm3: ['SYN_AFR', 'SYN_EAS', 'SYN_EUR']]
+                chromosome_list = [1, 2, 10, 19, 22]
+                ld_ref_files = [
+                    "https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/core-1kg-hg38-panel-prscsx-ld-v1/snpinfo_mult_1kg_hm3",
+                    "https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/core-1kg-hg38-panel-prscsx-ld-v1/ldblk_1kg_afr.tar.gz",
+                    "https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/core-1kg-hg38-panel-prscsx-ld-v1/ldblk_1kg_eas.tar.gz",
+                    "https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/core-1kg-hg38-panel-prscsx-ld-v1/ldblk_1kg_eur.tar.gz"
+                ]
+                mcmc_iterations = 200
+                mcmc_burnin = 100
+                mcmc_thinning_factor = 10
+                meta_flag = true
+                write_posterior_samples = true
+                b38_output_genome_build = false
+            }
+        }
+        then {
+            assert workflow.success
+            def cat = "$outputDir/PRScsx_output/concatenated_outputs"
+            def chrs = [1, 2, 10, 19, 22]
+            ['bin_PHENO1', 'bin_PHENO2', 'quant_PHENO1', 'quant_PHENO2'].each { ph ->
+                ['AFR', 'EAS', 'EUR'].each { anc -> PrscsxChecks.checkWeights("${cat}/${anc}.${ph}.syn_hm3.PRScsx_output.txt", chrs) }
+                // (200 - 100) / 10 = 10 posterior samples
+                PrscsxChecks.checkWeights("${cat}/META.${ph}.syn_hm3.PRScsx_output.txt", chrs, (1..10).collect { "PGS.${it}".toString() })
+            }
+            assert file("$outputDir/Plots/combined_PGS_violinplot.png").size() > 0
+        }
+    }
+
+    test("fixed phi, no META, EUR only") {
+        when {
+            params {
+                outdir = "$outputDir"
+                input_descriptor_table_filename = "$projectDir/tests/data/descriptor_full.csv"
+                // Same group name as conf/test.config: Nextflow deep-merges map params from the
+                // params file into the config's, so a new key would add a group, not replace it.
+                prscsx_group_cohort_map = [syn_hm3: ['SYN_EUR']]
+                ld_ref_files = [
+                    "https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/core-1kg-hg38-panel-prscsx-ld-v1/snpinfo_mult_1kg_hm3",
+                    "https://github.com/PMBB-Informatics-and-Genomics/pmbb-nf-toolkit-test-data/releases/download/core-1kg-hg38-panel-prscsx-ld-v1/ldblk_1kg_eur.tar.gz"
+                ]
+                param_phi = '1e-02'
+                meta_flag = false
+            }
+        }
+        then {
+            assert workflow.success
+            def cat = "$outputDir/PRScsx_output/concatenated_outputs"
+            assert file(cat).listFiles()*.name.sort() == ['bin_PHENO1', 'bin_PHENO2', 'quant_PHENO1', 'quant_PHENO2'].collect { "EUR.${it}.syn_hm3.PRScsx_output.txt".toString() }
+            file("$outputDir/PRScsx_output/chromosome_separated_outputs").listFiles().each { assert it.name.contains('_phi1e-02_') }
+            PrscsxChecks.checkWeights("${cat}/EUR.quant_PHENO1.syn_hm3.PRScsx_output.txt", [1, 19])
+        }
+    }
+}
